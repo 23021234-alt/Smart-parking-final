@@ -1,44 +1,14 @@
-# Python
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
-.coverage
-htmlcov/
 .venv/
 venv/
-build/
-dist/
-*.egg-info/
-
-# Local settings and credentials
-.env
-.env.*
-!.env.example
-*.pem
-*.key
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-
-# Runtime profiles, captures, logs, parking records and backups
 data/
-desktop_profile/
-captures/
 *.log
 *.db
-*.db-*
-*.sqlite
-*.sqlite3
-*.sqlite-*
-*.sqlite3-*
+*.db-wal
+*.db-shm
 *.bak
-
-# Privately distributed model weights and camera recordings
-*.pt
-*.pth
-*.onnx
-*.mp4
-*.avi
-*.mov
-*.mkv

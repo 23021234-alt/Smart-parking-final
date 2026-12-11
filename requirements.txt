@@ -3,5 +3,6 @@ uvicorn
 pillow
 pyserial
 ultralytics
-pytest
-httpx
+opencv-python
+numpy
+PyQt6

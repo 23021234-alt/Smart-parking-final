@@ -7,7 +7,7 @@ from typing import Iterable
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from .db import Database, utc_now_iso, verify_password
+from .db import Database, verify_password
 
 TOKEN_COOKIE_NAME = "sp_token"
 TOKEN_TTL_HOURS = 24

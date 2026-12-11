@@ -1,7 +1,0 @@
-starlette
-uvicorn
-pillow
-pyserial
-ultralytics
-pytest
-httpx

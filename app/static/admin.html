@@ -2320,10 +2320,10 @@
       $('resetAdminDataBtn').addEventListener('click', async () => {
         try {
           await apiFetch('/api/system/reset-data', { method: 'POST' });
-          toast('Đã reset sạch phiên gửi xe, lượt xe & giao dịch!', 'ok');
-          refreshAll();
+          showToast('Đã reset sạch phiên gửi xe, lượt xe & giao dịch!');
+          await refreshState();
         } catch (err) {
-          toast(err.message, 'err');
+          showToast(err.message, true);
         }
       });
 

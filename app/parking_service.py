@@ -5,7 +5,7 @@ import json
 import secrets
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, AsyncIterator
 
 from .alpr import ALPREngine, ALPRResult, normalize_plate

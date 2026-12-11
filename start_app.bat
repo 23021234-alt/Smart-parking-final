@@ -1,5 +1,4 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-python run_server.py
-pause
+start "" pythonw desktop_app.py
