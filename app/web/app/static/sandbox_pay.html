@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán QR Sandbox — Smart Parking</title>
+  <link rel="stylesheet" href="/static/common.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pay-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+    }
+    .amount-box {
+      background: var(--side);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .amount-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 4px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(42, 60, 85, 0.5);
+      font-size: 13.5px;
+    }
+    .kv span { color: var(--muted); }
+  </style>
+  <link rel="stylesheet" href="/static/redesign.css">
+</head>
+<body>
+  <div class="card pay-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+      <strong>🅿 SMART PARKING</strong>
+      <span class="badge yellow">QR SANDBOX (NỘI BỘ)</span>
+    </div>
+    <h2 style="margin:6px 0 4px; font-size:18px">Xác nhận giao dịch</h2>
+    <p class="small muted" style="margin:0">Giao dịch giả lập nội bộ — không trừ tiền ngân hàng thật</p>
+
+    <div class="amount-box">
+      <div class="small muted">SỐ TIỀN THANH TOÁN</div>
+      <div class="amount-val" id="txAmount">---</div>
+    </div>
+
+    <div id="txDetails">
+      <div class="kv"><span>Mã giao dịch</span><b class="mono" id="txCode">—</b></div>
+      <div class="kv"><span>Loại giao dịch</span><b id="txType">—</b></div>
+      <div class="kv"><span>Biển số / Thẻ</span><b id="txPlate">—</b></div>
+      <div class="kv"><span>Trạng thái</span><b id="txStatus">—</b></div>
+      <div class="kv"><span>Hết hạn lúc</span><b id="txExpires">—</b></div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px">
+      <button type="button" class="btn primary" id="confirmBtn" style="width:100%; padding:12px; font-size:15px">
+        ✔ Xác nhận thanh toán Sandbox
+      </button>
+      <div id="resultMsg" class="small" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <script>
+    const txCode = location.pathname.split('/').pop();
+    const fmtVnd = (n) => Number(n || 0).toLocaleString('vi-VN') + ' VNĐ';
+    const typeLabel = (t) => t === 'GUEST_EXIT' ? 'Phí gửi xe vãng lai' : (t === 'MONTHLY_REGISTER' ? 'Đăng ký vé tháng' : 'Gia hạn vé tháng');
+
+    async function loadTx() {
+      const r = await fetch(`/api/payments/sandbox/${encodeURIComponent(txCode)}`);
+      if (!r.ok) {
+        document.getElementById('resultMsg').textContent = 'Không tìm thấy giao dịch.';
+        document.getElementById('confirmBtn').disabled = true;
+        return;
+      }
+      const d = await r.json();
+      const tx = d.transaction;
+      document.getElementById('txCode').textContent = tx.tx_code;
+      document.getElementById('txType').textContent = typeLabel(tx.tx_type);
+      document.getElementById('txPlate').textContent = `${tx.plate || '—'} (${tx.rfid_uid || '—'})`;
+      document.getElementById('txAmount').textContent = fmtVnd(tx.amount);
+      document.getElementById('txStatus').textContent = tx.status;
+      document.getElementById('txExpires').textContent = tx.expires_at || '—';
+
+      const btn = document.getElementById('confirmBtn');
+      const msg = document.getElementById('resultMsg');
+      if (tx.status === 'PAID') {
+        btn.disabled = true;
+        btn.textContent = '✔ Đã thanh toán thành công';
+        msg.innerHTML = '<span style="color:var(--green)">Giao dịch đã hoàn tất! Cổng sẽ tự mở cho xe ra.</span>';
+      } else if (tx.status === 'EXPIRED' || tx.status === 'CANCELLED') {
+        btn.disabled = true;
+        btn.textContent = 'Giao dịch đã hết hạn';
+        msg.innerHTML = '<span style="color:var(--red)">Vui lòng yêu cầu tạo lại mã QR mới trên màn hình trạm.</span>';
+      }
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmBtn');
+      const msg = document.getElementById('resultMsg');
+      btn.disabled = true;
+      try {
+        const r = await fetch(`/api/payments/sandbox/${encodeURIComponent(txCode)}/confirm`, { method: 'POST' });
+        const d = await r.json();
+        if (!r.ok) {
+          msg.innerHTML = `<span style="color:var(--red)">${d.error || d.detail || 'Lỗi xác nhận'}</span>`;
+          btn.disabled = false;
+          return;
+        }
+        await loadTx();
+      } catch (e) {
+        msg.innerHTML = `<span style="color:var(--red)">Lỗi kết nối server</span>`;
+        btn.disabled = false;
+      }
+    });
+
+    loadTx();
+  </script>
+</body>
+</html>

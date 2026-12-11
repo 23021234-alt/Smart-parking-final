@@ -1,5 +1,0 @@
-fastapi>=0.121,<1
-uvicorn>=0.33,<1
-wsproto>=1.2,<2
-psycopg[binary]>=3.2,<4
-opencv-python-headless>=4.10,<6

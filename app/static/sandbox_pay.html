@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán QR Sandbox — Smart Parking</title>
+  <link rel="stylesheet" href="/static/common.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pay-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+    }
+    .amount-box {
+      background: var(--side);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .amount-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 4px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(42, 60, 85, 0.5);
+      font-size: 13.5px;
+    }
+    .kv span { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="card pay-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+      <strong>🅿 SMART PARKING</strong>
+      <span class="badge yellow">QR SANDBOX (NỘI BỘ)</span>
+    </div>
+    <h2 style="margin:6px 0 4px; font-size:18px">Xác nhận giao dịch</h2>
+    <p class="small muted" style="margin:0">Giao dịch giả lập nội bộ — không trừ tiền ngân hàng thật</p>
+
+    <div class="amount-box">
+      <div class="small muted">SỐ TIỀN THANH TOÁN</div>
+      <div class="amount-val" id="txAmount">---</div>
+    </div>
+
+    <div id="txDetails">
+      <div class="kv"><span>Mã giao dịch</span><b class="mono" id="txCode">—</b></div>
+      <div class="kv"><span>Loại giao dịch</span><b id="txType">—</b></div>
+      <div class="kv"><span>Biển số / Thẻ</span><b id="txPlate">—</b></div>
+      <div class="kv"><span>Trạng thái</span><b id="txStatus">—</b></div>
+      <div class="kv"><span>Hết hạn lúc</span><b id="txExpires">—</b></div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px">
+      <button type="button" class="btn primary" id="confirmBtn" style="width:100%; padding:12px; font-size:15px">
+        ✔ Xác nhận thanh toán Sandbox
+      </button>
+      <div id="resultMsg" class="small" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <script>
+    const txCode = location.pathname.split('/').pop();
+    const fmtVnd = (n) => Number(n || 0).toLocaleString('vi-VN') + ' VNĐ';
+    const typeLabel = (t) => t === 'GUEST_EXIT'
+      ? 'Phí gửi xe vãng lai'
+      : (t === 'MONTHLY_REGISTER' ? 'Đăng ký vé tháng' : 'Gia hạn vé tháng');
+
+    const btn = document.getElementById('confirmBtn');
+    const msg = document.getElementById('resultMsg');
+
+    function renderTx(tx, completionText = '') {
+      document.getElementById('txCode').textContent = tx.tx_code || '—';
+      document.getElementById('txType').textContent = typeLabel(tx.tx_type);
+      document.getElementById('txPlate').textContent = `${tx.plate || '—'} (${tx.rfid_uid || '—'})`;
+      document.getElementById('txAmount').textContent = fmtVnd(tx.amount);
+      document.getElementById('txStatus').textContent = tx.status;
+      document.getElementById('txExpires').textContent = tx.expires_at || '—';
+
+      if (tx.status === 'PAID') {
+        btn.disabled = true;
+        btn.textContent = '✔ Đã thanh toán thành công';
+        const defaultMessage = tx.tx_type === 'GUEST_EXIT'
+          ? 'Thanh toán hoàn tất. Quyền ra cổng đã được cập nhật.'
+          : 'Thanh toán hoàn tất. Vé tháng đã được kích hoạt.';
+        msg.innerHTML = `<span style="color:var(--green)">${completionText || defaultMessage}</span>`;
+      } else if (tx.status === 'EXPIRED' || tx.status === 'CANCELLED') {
+        btn.disabled = true;
+        btn.textContent = tx.status === 'CANCELLED' ? 'Giao dịch đã bị hủy' : 'Giao dịch đã hết hạn';
+        msg.innerHTML = '<span style="color:var(--red)">Giao dịch không còn hiệu lực. Vui lòng quay lại màn hình trạm để kiểm tra.</span>';
+      } else {
+        btn.disabled = false;
+        btn.textContent = '✔ Xác nhận thanh toán Sandbox';
+      }
+    }
+
+    async function loadTx() {
+      try {
+        const r = await fetch(`/api/payments/sandbox/${encodeURIComponent(txCode)}`, {
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json' },
+        });
+        if (!r.ok) {
+          msg.textContent = 'Không tìm thấy giao dịch.';
+          btn.disabled = true;
+          return;
+        }
+        const d = await r.json();
+        renderTx(d.transaction);
+      } catch (error) {
+        msg.textContent = 'Không thể tải thông tin giao dịch. Kiểm tra kết nối rồi tải lại trang.';
+        btn.disabled = true;
+      }
+    }
+
+    btn.addEventListener('click', async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Đang xác nhận...';
+      msg.textContent = 'Đang xử lý giao dịch, vui lòng chờ.';
+
+      try {
+        const r = await fetch(`/api/payments/sandbox/${encodeURIComponent(txCode)}/confirm`, {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json' },
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          msg.textContent = d.error || d.detail || 'Không thể xác nhận giao dịch.';
+          btn.disabled = false;
+          btn.textContent = 'Thử xác nhận lại';
+          return;
+        }
+
+        // The POST response already contains the committed transaction.
+        // Render it directly instead of making another GET request via ngrok.
+        const tx = d.transaction;
+        let completionText = '';
+        if (tx.tx_type === 'MONTHLY_REGISTER' || tx.tx_type === 'MONTHLY_RENEW') {
+          const count = Number(d.monthly_sessions_updated || 0);
+          completionText = count > 0
+            ? `Vé tháng đã kích hoạt. Đã cập nhật quyền lợi cho ${count} lượt xe đang gửi.`
+            : 'Vé tháng đã được kích hoạt thành công.';
+        } else {
+          completionText = 'Thanh toán hoàn tất. Quyền ra cổng đã được cập nhật.';
+        }
+        renderTx(tx, completionText);
+      } catch (error) {
+        msg.textContent = 'Lỗi kết nối server. Hãy tải lại trang để kiểm tra trạng thái giao dịch trước khi thử lại.';
+        btn.disabled = false;
+        btn.textContent = 'Kiểm tra / thử lại';
+      }
+    });
+
+    loadTx();
+  </script>
+</body>
+</html>

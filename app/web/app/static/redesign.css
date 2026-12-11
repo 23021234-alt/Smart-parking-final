@@ -1,0 +1,152 @@
+/* Smart Parking — Minimal Control Center layer.
+   Loaded after the original page styles; intentionally changes presentation only. */
+:root {
+  --bg: #0d1118 !important;
+  --side: #111821 !important;
+  --panel: #151e29 !important;
+  --panel2: #1b2735 !important;
+  --border: #293746 !important;
+  --text: #e8eef5 !important;
+  --muted: #9aa9b8 !important;
+  --blue: #78aef8 !important;
+  --green: #55c9a5 !important;
+  --red: #e77f8b !important;
+  --yellow: #e7bd72 !important;
+  --radius: 12px !important;
+  --radius-sm: 8px !important;
+  --shadow: 0 8px 22px rgba(0,0,0,.16) !important;
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  letter-spacing: .005em;
+}
+button, input, select, textarea { font-family: inherit !important; }
+:focus-visible { outline: 2px solid rgba(120,174,248,.9) !important; outline-offset: 2px; }
+
+/* Shared surfaces */
+.card, .panel, .subpanel {
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+.card, .panel { background: var(--panel) !important; }
+.subpanel { background: var(--side) !important; }
+.btn, button.btn {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 650 !important;
+  letter-spacing: 0 !important;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.field, .input, .select, input, select, textarea {
+  border-radius: 8px !important;
+}
+.table-wrap, .tablewrap { border-color: var(--border) !important; border-radius: 10px !important; }
+th { background: #1a2633 !important; color: #b5c2cf !important; }
+td, th { border-color: rgba(119,143,166,.16) !important; }
+tr:hover td { background: rgba(120,174,248,.035); }
+.pill, .badge, .tag { font-weight: 650 !important; letter-spacing: .01em; }
+
+/* Admin workspace */
+.shell { background: var(--bg) !important; }
+.sidebar {
+  background: #101720 !important;
+  border-right: 1px solid var(--border) !important;
+  padding: 18px 12px !important;
+}
+.brand { padding-bottom: 18px !important; }
+.brand .logo { border-radius: 10px !important; box-shadow: none !important; }
+.navhead { color: #788b9e !important; letter-spacing: 1.1px !important; }
+.nav { border-radius: 8px !important; color: #aebbc8 !important; padding: 10px 12px !important; }
+.nav:hover, .nav.active { background: #1b2a3a !important; color: #f3f7fb !important; }
+.nav.active { box-shadow: inset 2px 0 var(--blue) !important; }
+.sidefoot { border-color: var(--border) !important; }
+.main { padding: 24px clamp(16px, 2.2vw, 34px) 42px !important; }
+.top { margin-bottom: 20px !important; }
+.top h1 { font-size: clamp(21px, 2vw, 26px) !important; font-weight: 720 !important; letter-spacing: -.55px !important; }
+.eyebrow { color: #8798a9 !important; letter-spacing: .9px !important; }
+.cards { gap: 12px !important; }
+.cards > .card { padding: 16px !important; }
+.metric { font-size: 27px !important; font-weight: 720 !important; }
+.layout, .row2 { gap: 14px !important; }
+.panel { padding: 17px !important; border-radius: 12px !important; }
+.panel h3 { font-weight: 680 !important; }
+.nav-badge { box-shadow: none !important; }
+.slot { border-radius: 9px !important; box-shadow: none !important; }
+
+/* Staff workspace */
+.app { max-width: 1640px !important; padding: 18px clamp(12px, 2vw, 28px) 36px !important; }
+.topbar { padding: 13px 16px !important; border-radius: 12px !important; }
+.brand h1 { font-size: 18px !important; font-weight: 730 !important; letter-spacing: -.35px !important; }
+.kpi-grid { gap: 12px !important; }
+.kpi-card { padding: 15px 17px !important; border-radius: 11px !important; }
+.kpi-value { font-size: 27px !important; font-weight: 730 !important; }
+.lanes-grid { gap: 14px !important; }
+.lane-card, .section, .gate-card { border-radius: 12px !important; }
+.lane-card, .section { padding: 16px !important; }
+.camera-box { border-radius: 10px !important; }
+.plate-box, .lane-info-grid { border-radius: 9px !important; }
+.pending-item { border-radius: 10px !important; }
+.feed-item { border-radius: 8px !important; }
+.slots { gap: 9px !important; }
+.slot { border-radius: 9px !important; padding: 13px 8px !important; }
+.gate-buttons .btn { min-height: 40px; }
+
+/* Login and payment pages */
+.login-wrap, .pay-card { filter: none; }
+.login-card, .pay-card { border-radius: 15px !important; box-shadow: 0 18px 48px rgba(0,0,0,.24) !important; }
+.login-brand h1 { font-weight: 760 !important; }
+.login-foot { color: var(--muted) !important; }
+.amount-box { border-radius: 10px !important; }
+
+/* Responsive behavior */
+@media (max-width: 1100px) {
+  .cards { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .layout { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 900px) {
+  .sidebar { width: 220px !important; }
+  .main { padding: 18px 16px 32px !important; }
+  .lanes-grid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 680px) {
+  .shell { display: block !important; }
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px 12px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .sidebar .brand { padding: 2px 8px 10px !important; }
+  .sidebar .navhead { padding: 9px 9px 4px !important; }
+  .sidebar .nav { display: inline-flex !important; width: auto !important; margin: 2px !important; padding: 8px 10px !important; }
+  .sidebar .sidefoot { display: none !important; }
+  .main { padding: 16px 12px 28px !important; }
+  .top { align-items: flex-start !important; }
+  .top h1 { font-size: 21px !important; }
+  .topright { width: 100%; }
+  .cards, .row2, .two, .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .metric { font-size: 23px !important; }
+  .panel { padding: 14px !important; }
+  .app { padding: 10px 10px 24px !important; }
+  .topbar { align-items: flex-start !important; }
+  .topbar-right { width: 100%; }
+  .lane-details { grid-template-columns: 1fr !important; }
+  .camera-box { height: 210px !important; }
+  .pending-item { grid-template-columns: 1fr !important; }
+  .pending-controls { grid-template-columns: 1fr !important; }
+  .bottom-grid { grid-template-columns: 1fr !important; }
+  .barrier-grid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 420px) {
+  .cards, .row2, .two, .kpi-grid { grid-template-columns: 1fr !important; }
+  .user-chip { max-width: 100%; }
+  .clock { display: none; }
+}

@@ -1,0 +1,2239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Parking | Giao diện Nhân viên</title>
+  <link rel="stylesheet" href="/static/common.css">
+  <style>
+    .app {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 20px 22px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -0.2px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .pill-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--side);
+      border: 1px solid var(--border);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Lanes Grid */
+    .lanes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .lane-card {
+      padding: 16px;
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .lane-head h2 {
+      margin: 0;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lane-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .camera-box {
+      position: relative;
+      height: 250px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 82%, #293c57 0%, #152338 48%, #0a1322 92%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-box img.cam-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-placeholder {
+      text-align: center;
+      padding: 18px;
+      color: var(--muted);
+    }
+
+    .cam-placeholder .cam-ico {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
+    .cam-overlay-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(9, 17, 31, 0.84);
+      border: 1px solid rgba(42, 60, 85, 0.85);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cam-overlay-tr {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    .cam-overlay-bl {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(9, 17, 31, 0.84);
+      border: 1px solid rgba(42, 60, 85, 0.85);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .lane-details {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .plate-box {
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .crop-wrap {
+      height: 54px;
+      border-radius: 7px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .crop-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lane-info-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+
+    .info-cell span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .info-cell b {
+      display: block;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+
+    .info-cell.full {
+      grid-column: 1 / -1;
+    }
+
+    /* Section blocks */
+    .section {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Pending Review List */
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pending-empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--side);
+    }
+
+    .pending-item {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--side);
+      border: 1px solid rgba(255, 205, 112, 0.4);
+    }
+
+    .pending-media {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pending-thumb {
+      width: 100%;
+      height: 112px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pending-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pending-crop {
+      height: 44px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .pending-crop img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .pending-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pending-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pending-reason {
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(255, 205, 112, 0.1);
+      border: 1px solid rgba(255, 205, 112, 0.32);
+      color: #ffe2a8;
+      font-size: 12.5px;
+    }
+
+    .pending-controls {
+      display: grid;
+      grid-template-columns: 180px 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .pending-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Barrier Controls */
+    .barrier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .gate-card {
+      padding: 15px;
+    }
+
+    .gate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gate-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .esp-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 107, 124, 0.52);
+      background: rgba(255, 107, 124, 0.12);
+      color: #ffc2c9;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .esp-banner.show {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Bottom row: 6 Slots + Alerts/Activity */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .slots-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .feed-list {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--side);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .feed-item.warn {
+      border-color: rgba(255, 205, 112, 0.35);
+    }
+
+    .feed-item.error {
+      border-color: rgba(255, 107, 124, 0.45);
+    }
+
+    /* Collapsible Offline Simulator */
+    .sim-panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .sim-toggle {
+      width: 100%;
+      border: 0;
+      background: var(--panel2);
+      color: var(--text);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .sim-toggle:hover {
+      filter: brightness(1.06);
+    }
+
+    .sim-body {
+      padding: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sim-body.hidden {
+      display: none;
+    }
+
+    .sim-box {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-box h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--blue);
+    }
+
+    .sim-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sim-slot-btns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sim-slot-btn {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-slot-btn.occupied {
+      border-color: rgba(255, 107, 124, 0.5);
+      background: rgba(255, 107, 124, 0.14);
+      color: #ffb8c1;
+    }
+
+    .sim-slot-btn.empty {
+      border-color: rgba(55, 214, 161, 0.45);
+      background: rgba(55, 214, 161, 0.12);
+      color: #9bf3d4;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .quick-reasons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--side);
+      color: var(--muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    @media (max-width: 1080px) {
+      .lanes-grid,
+      .bottom-grid,
+      .sim-body {
+        grid-template-columns: 1fr;
+      }
+      .pending-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lane-details,
+      .barrier-grid,
+      .pending-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 12px;
+      }
+      .sim-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="card topbar">
+      <div class="brand">
+        <div class="logo-mark">🅿</div>
+        <div>
+          <h1>SMART PARKING <span class="muted">/ STAFF</span></h1>
+          <small id="sseStatus">Đang kết nối luồng sự kiện thời gian thực...</small>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="autoToggleBtn" class="pill pill-btn green" title="Bấm để chuyển chế độ AUTO / TẠM DỪNG AUTO">
+          <span class="dot"></span>
+          <span id="autoPillText">AUTO</span>
+        </button>
+
+        <span id="espPill" class="pill green">
+          <span class="dot"></span>
+          <span id="espPillText">ESP32: KẾT NỐI</span>
+        </span>
+
+        <span id="clock" class="clock">--:--:--</span>
+
+        <a id="adminLink" href="/admin" class="pill blue" style="display:none">⚙ Quản trị</a>
+
+        <span class="pill muted">👤 <span id="userLabel">Đang tải...</span></span>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Ô có xe / Tổng 6</span>
+        <strong class="kpi-value" id="kpiOccupied">0 / 6</strong>
+        <span class="kpi-sub" id="kpiUnknownSub">Cảm biến 6 ô đỗ</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Ô còn trống</span>
+        <strong class="kpi-value text-green" id="kpiEmpty">6</strong>
+        <span class="kpi-sub">Vị trí sẵn sàng nhận xe</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Phiên đang mở</span>
+        <strong class="kpi-value text-blue" id="kpiOpenSessions">0</strong>
+        <span class="kpi-sub">Xe đã cấp lượt vào chưa ra</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Vào / Ra hôm nay</span>
+        <strong class="kpi-value" id="kpiInOut">0 / 0</strong>
+        <span class="kpi-sub" id="kpiRevenueSub">Lưu lượng trong ngày</span>
+      </div>
+    </section>
+
+    <!-- Hardware Scan & Selection Bar -->
+    <section class="card section" style="padding:12px 16px; margin-bottom:16px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+          <strong>🔌 Phần cứng trực tiếp</strong>
+          <span class="small muted">Chọn Camera USB &amp; Cổng COM ESP32</span>
+          <span id="hwScanStatus" class="badge muted">Chưa quét</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="scanHwBtn" onclick="scanHardware()">🔍 Quét thiết bị</button>
+          <label class="small muted">Cam IN:
+            <select id="selCamIn" class="select" style="width:auto; min-width:140px; display:inline-block"></select>
+          </label>
+          <label class="small muted">Cam OUT:
+            <select id="selCamOut" class="select" style="width:auto; min-width:140px; display:inline-block"></select>
+          </label>
+          <label class="small muted">Cổng COM:
+            <select id="selComPort" class="select" style="width:auto; min-width:160px; display:inline-block"></select>
+          </label>
+          <button type="button" class="btn btn-sm primary" onclick="applyHardwareSelection()">✔ Áp dụng</button>
+          <button type="button" class="btn btn-sm btn-close" id="resetDataBtn" onclick="resetSystemData()" title="Làm sạch toàn bộ phiên gửi xe, lượt xe & giao dịch">🔄 Reset dữ liệu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Camera Frames: IN & OUT -->
+    <main class="lanes-grid">
+      <!-- Lane IN -->
+      <article class="card lane-card">
+        <div class="lane-head">
+          <h2>↘ CỔNG VÀO <span class="muted">(IN)</span></h2>
+          <div class="lane-pills">
+            <button type="button" class="btn btn-sm" onclick="testAlpr('IN')" title="Chụp khung hình hiện tại và chạy best.pt">Quét best.pt</button>
+            <button type="button" class="btn btn-sm" onclick="swapCameras()" title="Đổi camera IN ↔ OUT">Đổi cam</button>
+            <span id="irPillIn" class="pill muted">IR IN: Trống</span>
+            <span id="decisionPillIn" class="pill muted">Chờ xe</span>
+          </div>
+        </div>
+
+        <div class="camera-box" id="camBoxIn">
+          <img class="cam-img" id="liveStreamIn" src="/api/camera/IN/stream" alt="Live Camera IN">
+          <span class="cam-overlay-tl" id="camOverlayTlIn">● CAM IN • LIVE</span>
+          <span class="badge muted cam-overlay-tr" id="camOverlayTrIn">LIVE</span>
+          <span class="cam-overlay-bl" id="camOverlayBlIn">Webcam USB trực tiếp</span>
+        </div>
+
+        <div class="lane-details">
+          <div class="subpanel plate-box">
+            <span class="small muted">ẢNH CẮT BIỂN SỐ IN</span>
+            <div class="crop-wrap" id="cropWrapIn">
+              <span class="small muted">Chưa có ảnh cắt</span>
+            </div>
+            <div class="plate empty" id="plateBoxIn">---</div>
+          </div>
+
+          <div class="subpanel lane-info-grid">
+            <div class="info-cell">
+              <span>Kết quả OCR</span>
+              <b id="ocrIn">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Độ tin cậy</span>
+              <b id="confIn">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Thẻ RFID</span>
+              <b class="mono" id="rfidIn">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Trạng thái lượt</span>
+              <b id="turnStateIn">Chưa có lượt</b>
+            </div>
+            <div class="info-cell full">
+              <span>Ghi chú / Lý do</span>
+              <b id="reasonIn" class="muted" style="font-weight:500">—</b>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Lane OUT -->
+      <article class="card lane-card">
+        <div class="lane-head">
+          <h2>↗ CỔNG RA <span class="muted">(OUT)</span></h2>
+          <div class="lane-pills">
+            <button type="button" class="btn btn-sm" onclick="testAlpr('OUT')" title="Chụp khung hình hiện tại và chạy best.pt">Quét best.pt</button>
+            <span id="irPillOut" class="pill muted">IR OUT: Trống</span>
+            <span id="decisionPillOut" class="pill muted">Chờ xe</span>
+          </div>
+        </div>
+
+        <div class="camera-box" id="camBoxOut">
+          <img class="cam-img" id="liveStreamOut" src="/api/camera/OUT/stream" alt="Live Camera OUT">
+          <span class="cam-overlay-tl" id="camOverlayTlOut">● CAM OUT • LIVE</span>
+          <span class="badge muted cam-overlay-tr" id="camOverlayTrOut">LIVE</span>
+          <span class="cam-overlay-bl" id="camOverlayBlOut">Webcam USB trực tiếp</span>
+        </div>
+
+        <div class="lane-details">
+          <div class="subpanel plate-box">
+            <span class="small muted">ẢNH CẮT BIỂN SỐ OUT</span>
+            <div class="crop-wrap" id="cropWrapOut">
+              <span class="small muted">Chưa có ảnh cắt</span>
+            </div>
+            <div class="plate empty" id="plateBoxOut">---</div>
+          </div>
+
+          <div class="subpanel lane-info-grid">
+            <div class="info-cell">
+              <span>Kết quả OCR</span>
+              <b id="ocrOut">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Độ tin cậy</span>
+              <b id="confOut">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Thẻ RFID</span>
+              <b class="mono" id="rfidOut">—</b>
+            </div>
+            <div class="info-cell">
+              <span>Trạng thái lượt</span>
+              <b id="turnStateOut">Chưa có lượt</b>
+            </div>
+            <div class="info-cell full">
+              <span>Ghi chú / Lý do</span>
+              <b id="reasonOut" class="muted" style="font-weight:500">—</b>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Exit Payment & Monthly Pass Section -->
+    <section class="card section" id="exitPaymentSection">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>💳 Thanh toán Cổng RA (OUT)</h2>
+          <span id="exitPayStatusBadge" class="badge muted">Không có xe chờ thanh toán</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm primary" id="openMonthlyModalBtn" onclick="openMonthlyModal()">🎫 Đăng ký / Gia hạn Vé tháng</button>
+        </div>
+      </div>
+
+      <div id="exitPayBody" class="pending-empty">
+        Hiện chưa có xe khách vãng lai chờ thanh toán tại cổng OUT.
+      </div>
+    </section>
+
+    <!-- Monthly Pass Modal -->
+    <div class="modal-backdrop" id="monthlyModal" style="display:none">
+      <div class="modal" style="max-width:560px">
+        <div class="modal-head">
+          <h3>🎫 Đăng ký / Gia hạn Vé tháng</h3>
+          <button type="button" class="btn btn-sm" onclick="closeMonthlyModal()">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+          <label class="field"><span>UID Thẻ RFID *</span><input id="mpUid" placeholder="VD: 04:2D:83:9F"></label>
+          <label class="field"><span>Biển số xe *</span><input id="mpPlate" placeholder="VD: 30A-123.45"></label>
+          <label class="field"><span>Tên chủ xe</span><input id="mpHolder" placeholder="Tùy chọn"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <label class="field"><span>Số tháng (theo lịch)</span>
+              <select id="mpMonths" class="select">
+                <option value="1">1 tháng (500.000đ)</option>
+                <option value="3">3 tháng (1.500.000đ)</option>
+                <option value="6">6 tháng (3.000.000đ)</option>
+                <option value="12">12 tháng (6.000.000đ)</option>
+              </select>
+            </label>
+            <label class="field"><span>Phương thức</span>
+              <select id="mpMethod" class="select">
+                <option value="CASH">Tiền mặt (Thật)</option>
+                <option value="QR_SANDBOX">QR Sandbox (Nội bộ)</option>
+              </select>
+            </label>
+          </div>
+          <div id="mpQrResult" style="display:none;text-align:center;padding:12px;background:var(--side);border-radius:10px;border:1px solid var(--border)"></div>
+          <div style="margin-top:4px;border-top:1px solid var(--border);padding-top:10px">
+            <div class="small muted" style="margin-bottom:6px;font-weight:700">Danh sách vé tháng hiện có</div>
+            <div id="mpListWrap" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+              <div class="small muted">Đang tải...</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button type="button" class="btn" onclick="closeMonthlyModal()">Đóng</button>
+          <button type="button" class="btn primary" id="mpSubmitBtn" onclick="submitMonthlyPass()">Xác nhận tạo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barrier Controls -->
+    <section class="card section">
+      <div class="section-head">
+        <h2>🚧 Điều khiển Barrier thủ công</h2>
+        <span class="small muted">Bấm MỞ hoặc ĐÓNG để thực hiện ngay lập tức</span>
+      </div>
+
+      <div id="espDisconnectBanner" class="esp-banner">
+        <span>⚠ Mất kết nối ESP32 — Các nút điều khiển barrier và duyệt mở cổng đã được khóa an toàn.</span>
+      </div>
+
+      <div class="barrier-grid">
+        <div class="subpanel gate-card">
+          <div class="gate-head">
+            <div>
+              <strong>Barrier Cổng VÀO (IN)</strong>
+              <div class="small muted" id="gateIrNoteIn">Cảm biến IR: Trống</div>
+            </div>
+            <span id="barrierStatusIn" class="pill muted">ĐANG ĐÓNG</span>
+          </div>
+          <div class="gate-buttons">
+            <button type="button" class="btn btn-open" data-barrier-lane="IN" data-barrier-action="OPEN">↑ MỞ</button>
+            <button type="button" class="btn btn-close" data-barrier-lane="IN" data-barrier-action="CLOSE">↓ ĐÓNG</button>
+          </div>
+        </div>
+
+        <div class="subpanel gate-card">
+          <div class="gate-head">
+            <div>
+              <strong>Barrier Cổng RA (OUT)</strong>
+              <div class="small muted" id="gateIrNoteOut">Cảm biến IR: Trống</div>
+            </div>
+            <span id="barrierStatusOut" class="pill muted">ĐANG ĐÓNG</span>
+          </div>
+          <div class="gate-buttons">
+            <button type="button" class="btn btn-open" data-barrier-lane="OUT" data-barrier-action="OPEN">↑ MỞ</button>
+            <button type="button" class="btn btn-close" data-barrier-lane="OUT" data-barrier-action="CLOSE">↓ ĐÓNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Parking Slots + Recent Alerts -->
+    <div class="bottom-grid">
+      <section class="card section" style="margin-bottom:0">
+        <div class="section-head">
+          <h2>▦ Sơ đồ 6 ô đỗ (P01–P06)</h2>
+          <span class="badge blue" id="slotsSummaryBadge">0/6 có xe</span>
+        </div>
+        <div class="slots" id="slotsGrid"></div>
+        <div class="slots-legend">
+          <span><span class="dot text-green"></span> Trống (EMPTY)</span>
+          <span><span class="dot text-red"></span> Có xe (OCCUPIED)</span>
+          <span><span class="dot text-yellow"></span> Mất tín hiệu (UNKNOWN)</span>
+        </div>
+      </section>
+
+      <section class="card section" style="margin-bottom:0">
+        <div class="section-head">
+          <h2>🔔 Cảnh báo &amp; Hoạt động gần đây</h2>
+          <span class="small muted" id="feedCountLabel">0 mục</span>
+        </div>
+        <div class="feed-list" id="alertsFeed"></div>
+      </section>
+    </div>
+
+    <!-- Collapsible Offline Hardware / Camera Simulator -->
+    <section class="card sim-panel">
+      <button type="button" class="sim-toggle" id="simToggleBtn" aria-expanded="false">
+        <span>🧪 Mô phỏng Phần cứng / Camera (Offline Test)</span>
+        <span class="badge blue" id="simToggleHint">▼ Mở rộng</span>
+      </button>
+
+      <div class="sim-body hidden" id="simBody">
+        <!-- 1. Gate IR -->
+        <div class="subpanel sim-box">
+          <h3>1. Cảm biến IR cổng (IN / OUT)</h3>
+          <div class="sim-row">
+            <div>
+              <label class="form-label" for="simIrLane">Làn cổng</label>
+              <select id="simIrLane" class="select">
+                <option value="IN">Cổng IN</option>
+                <option value="OUT">Cổng OUT</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="simIrPlate">Biển số gợi ý (tùy chọn)</label>
+              <input id="simIrPlate" class="field" type="text" placeholder="VD: 30A-123.45">
+            </div>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" id="simIrCamOff"> Giả lập Camera mất kết nối
+          </label>
+          <div class="sim-row">
+            <button type="button" class="btn btn-primary btn-sm" id="simIrArriveBtn">🚗 Xe đến IR</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="simIrLeaveBtn">↩ Xe rời IR</button>
+          </div>
+        </div>
+
+        <!-- 2. RFID Swipe -->
+        <div class="subpanel sim-box">
+          <h3>2. Quẹt thẻ RFID (IN / OUT)</h3>
+          <div class="sim-row">
+            <div>
+              <label class="form-label" for="simRfidLane">Làn cổng</label>
+              <select id="simRfidLane" class="select">
+                <option value="IN">Cổng IN</option>
+                <option value="OUT">Cổng OUT</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="simRfidSelect">Chọn thẻ RFID</label>
+              <select id="simRfidSelect" class="select"></select>
+            </div>
+          </div>
+          <div class="sim-row">
+            <div>
+              <label class="form-label" for="simRfidUidCustom">UID tùy chỉnh (nếu nhập tay)</label>
+              <input id="simRfidUidCustom" class="field mono" type="text" placeholder="Để trống = dùng thẻ đã chọn">
+            </div>
+            <div>
+              <label class="form-label" for="simRfidPlate">Biển số OCR (tùy chọn)</label>
+              <input id="simRfidPlate" class="field" type="text" placeholder="Để trống = tự động theo thẻ">
+            </div>
+          </div>
+          <div class="sim-row" style="align-items:end">
+            <div>
+              <label class="form-label" for="simOcrMode">Chất lượng ảnh / OCR</label>
+              <select id="simOcrMode" class="select">
+                <option value="normal">Rõ nét (96.8%)</option>
+                <option value="low">Độ tin cậy thấp (62%)</option>
+                <option value="unreadable">Mờ / Không đọc được</option>
+                <option value="offline">Camera mất kết nối</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-success btn-sm" id="simRfidSwipeBtn">💳 Quẹt thẻ RFID</button>
+          </div>
+        </div>
+
+        <!-- 3. Slot IR P01-P06 -->
+        <div class="subpanel sim-box">
+          <h3>3. Đổi trạng thái 6 ô đỗ (P01–P06)</h3>
+          <div class="small muted">Bấm vào từng ô để chuyển đổi nhanh Trống ↔ Có xe</div>
+          <div class="sim-slot-btns" id="simSlotButtons"></div>
+        </div>
+
+        <!-- 4. ESP32 Connection -->
+        <div class="subpanel sim-box">
+          <h3>4. Trạng thái kết nối ESP32</h3>
+          <div class="small muted">Kiểm tra cơ chế khóa an toàn barie và trạng thái UNKNOWN (Mất tín hiệu) trên 6 ô đỗ.</div>
+          <div class="sim-row">
+            <button type="button" class="btn btn-danger btn-sm" id="simEspDiscBtn">⚡ Ngắt kết nối ESP32</button>
+            <button type="button" class="btn btn-success btn-sm" id="simEspReconnBtn">🔌 Kết nối lại ESP32</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- In-App Confirmation Modal for Barrier Control -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Xác nhận điều khiển Barrier</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalDesc" class="small"></div>
+        <div id="modalWarn" class="modal-alert" style="display:none"></div>
+
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="modalReasonInput">Lý do thao tác thủ công (bắt buộc)</label>
+          <input id="modalReasonInput" class="field" type="text" placeholder="Nhập lý do mở/đóng barrier...">
+        </div>
+
+        <div class="quick-reasons">
+          <button type="button" class="chip-btn" data-reason-chip="Xe gặp sự cố đọc biển số">Xe lỗi biển số</button>
+          <button type="button" class="chip-btn" data-reason-chip="Hỗ trợ xe ưu tiên qua cổng">Xe ưu tiên</button>
+          <button type="button" class="chip-btn" data-reason-chip="Kiểm tra vận hành thiết bị">Kiểm tra thiết bị</button>
+          <button type="button" class="chip-btn" data-reason-chip="Đã quan sát vùng chắn an toàn">Vùng chắn an toàn</button>
+        </div>
+
+        <div id="modalError" class="text-red small" style="display:none"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Hủy bỏ</button>
+        <button type="button" class="btn" id="modalConfirmBtn">Xác nhận thực hiện</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      let currentUser = null;
+      let latestState = null;
+      let eventSource = null;
+      let refreshTimer = null;
+      let pendingSignature = '';
+      const turnDrafts = new Map(); // Preserve plate/reason inputs during SSE updates
+      let modalContext = null;
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toast(message, type = 'ok') {
+        const stack = $('toastStack');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3600);
+      }
+
+      function getAuthHeaders(extra = {}) {
+        const token = localStorage.getItem('sp_token');
+        const headers = { ...extra };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        return headers;
+      }
+
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, {
+          credentials: 'same-origin',
+          ...options,
+          headers: getAuthHeaders(options.headers || {}),
+        });
+        if (res.status === 401) {
+          localStorage.removeItem('sp_token');
+          localStorage.removeItem('sp_user');
+          window.location.href = '/';
+          throw new Error('Phiên đăng nhập đã hết hạn');
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.detail || `Lỗi HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      // Clock vi-VN
+      function updateClock() {
+        $('clock').textContent = new Date().toLocaleString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function formatTime(isoStr) {
+        if (!isoStr) return '—';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        return d.toLocaleTimeString('vi-VN', { hour12: false });
+      }
+
+      function formatDecision(decision) {
+        const map = {
+          PENDING_CARD: { text: 'Chờ quẹt RFID', cls: 'blue' },
+          AUTO_APPROVED: { text: 'Tự động duyệt', cls: 'green' },
+          PENDING_REVIEW: { text: 'Chờ nhân viên duyệt', cls: 'yellow' },
+          MANUAL_APPROVED: { text: 'Đã duyệt thủ công', cls: 'green' },
+          REJECTED: { text: 'Đã từ chối', cls: 'red' },
+          CANCELLED: { text: 'Đã hủy lượt', cls: 'muted' },
+        };
+        return map[decision] || { text: decision || 'Chưa có lượt', cls: 'muted' };
+      }
+
+      function renderHeader(state) {
+        const autoOn = Boolean(state.auto_mode);
+        const autoBtn = $('autoToggleBtn');
+        autoBtn.className = `pill pill-btn ${autoOn ? 'green' : 'yellow'}`;
+        $('autoPillText').textContent = autoOn ? 'AUTO' : 'TẠM DỪNG AUTO';
+
+        const espOk = Boolean(state.esp32_connected);
+        const espPill = $('espPill');
+        espPill.className = `pill ${espOk ? 'green' : 'red'}`;
+        $('espPillText').textContent = espOk ? 'ESP32: KẾT NỐI' : 'ESP32: MẤT KẾT NỐI';
+        $('espDisconnectBanner').classList.toggle('show', !espOk);
+      }
+
+      function renderKpis(state) {
+        const m = state.metrics || {};
+        const cap = state.capacity || 6;
+        $('kpiOccupied').textContent = `${m.occupied_slots ?? 0} / ${cap}`;
+        $('kpiUnknownSub').textContent =
+          (m.unknown_slots || 0) > 0
+            ? `⚠ Có ${m.unknown_slots} ô mất tín hiệu`
+            : 'Cảm biến 6 ô hoạt động bình thường';
+        $('kpiEmpty').textContent = String(m.empty_slots ?? 0);
+        $('kpiOpenSessions').textContent = String(m.open_sessions ?? 0);
+        $('kpiInOut').textContent = `${m.in_today ?? 0} / ${m.out_today ?? 0}`;
+        if (state.fee_enabled) {
+          const rev = Number(m.revenue_today || 0).toLocaleString('vi-VN');
+          $('kpiRevenueSub').textContent = `Doanh thu hôm nay: ${rev}đ`;
+        } else {
+          $('kpiRevenueSub').textContent = 'Chế độ không thu phí / theo dõi lượt';
+        }
+      }
+
+      function renderLane(lane, state) {
+        const suffix = lane === 'IN' ? 'In' : 'Out';
+        const turn = state.lanes ? state.lanes[lane] : null;
+        const irDetected = Boolean(state.ir_gates && state.ir_gates[lane]);
+
+        const irPill = $(`irPill${suffix}`);
+        irPill.className = `pill ${irDetected ? 'yellow' : 'muted'}`;
+        irPill.textContent = `IR ${lane}: ${irDetected ? 'Có xe' : 'Trống'}`;
+
+        const decPill = $(`decisionPill${suffix}`);
+        const camTl = $(`camOverlayTl${suffix}`);
+        const camTr = $(`camOverlayTr${suffix}`);
+        const camBl = $(`camOverlayBl${suffix}`);
+        const cropWrap = $(`cropWrap${suffix}`);
+        const plateBox = $(`plateBox${suffix}`);
+        const camStatus = (state.cameras && state.cameras[lane]) ? state.cameras[lane] : { index: lane === 'IN' ? 0 : 1, online: false };
+
+        if (!turn) {
+          decPill.className = 'pill muted';
+          decPill.textContent = 'Chờ xe';
+          if (camTl) camTl.textContent = `● CAM ${lane} (#${camStatus.index}) • ${camStatus.online ? 'ONLINE' : 'CHỜ WEBCAM'}`;
+          if (camTr) {
+            camTr.className = `badge ${camStatus.online ? 'ok' : 'muted'} cam-overlay-tr`;
+            camTr.textContent = camStatus.online ? 'LIVE' : 'NO CAM';
+          }
+          if (camBl) camBl.textContent = camStatus.online ? 'Webcam USB đang phát trực tiếp' : 'Chưa phát hiện webcam USB';
+          cropWrap.innerHTML = `<span class="small muted">Chưa có ảnh cắt</span>`;
+          plateBox.textContent = '---';
+          plateBox.className = 'plate empty';
+          $(`ocr${suffix}`).textContent = '—';
+          $(`conf${suffix}`).textContent = '—';
+          $(`rfid${suffix}`).textContent = '—';
+          $(`turnState${suffix}`).textContent = 'Chưa có lượt';
+          $(`reason${suffix}`).textContent = '—';
+          return;
+        }
+
+        const decInfo = formatDecision(turn.decision);
+        decPill.className = `pill ${decInfo.cls}`;
+        decPill.textContent = decInfo.text;
+
+        if (camTl) camTl.textContent = `● CAM ${lane} (#${camStatus.index}) • ${turn.turn_id}`;
+        if (camTr) {
+          camTr.className = `badge ${decInfo.cls} cam-overlay-tr`;
+          camTr.textContent = decInfo.text;
+        }
+        if (camBl) camBl.textContent = `Lượt gần nhất: ${formatTime(turn.swiped_at || turn.detected_at)}`;
+
+        if (turn.crop_path) {
+          const v = encodeURIComponent(turn.swiped_at || turn.detected_at || Date.now());
+          const cropUrl = `/api/captures/${encodeURIComponent(turn.crop_path)}?v=${v}`;
+          cropWrap.innerHTML = `<img src="${cropUrl}" alt="Crop ${lane}">`;
+          const cImg = cropWrap.querySelector('img');
+          cImg.addEventListener('error', () => {
+            cropWrap.innerHTML = `<span class="small muted">Lỗi ảnh cắt</span>`;
+          });
+        } else {
+          cropWrap.innerHTML = `<span class="small muted">Chưa có ảnh cắt</span>`;
+        }
+
+        const plateTxt = (turn.plate_text || '').trim();
+        plateBox.textContent = plateTxt || '---';
+        plateBox.className = `plate ${plateTxt ? '' : 'empty'}`;
+
+        $(`ocr${suffix}`).textContent = plateTxt || (turn.plate_read ? '—' : 'Không đọc được');
+        const confVal = Number(turn.confidence || 0) * 100;
+        const confEl = $(`conf${suffix}`);
+        confEl.textContent = `${confVal.toFixed(1)}%`;
+        confEl.className = confVal >= 85 ? 'text-green' : confVal > 0 ? 'text-yellow' : 'text-red';
+
+        $(`rfid${suffix}`).textContent = turn.rfid_uid || 'Chưa quẹt';
+        $(`turnState${suffix}`).textContent = decInfo.text;
+        $(`reason${suffix}`).textContent = turn.decision_reason || '—';
+      }
+
+      function renderPendingTurns(state) {
+        if (!$('pendingList')) return;
+        const list = state.pending_turns || [];
+        const espOk = Boolean(state.esp32_connected);
+        $('pendingCountBadge').textContent = `${list.length} lượt`;
+        $('pendingCountBadge').className = `badge ${list.length > 0 ? 'yellow' : 'muted'}`;
+
+        // Clean stale drafts
+        const activeIds = new Set(list.map((t) => t.turn_id));
+        for (const key of turnDrafts.keys()) {
+          if (!activeIds.has(key)) {
+            turnDrafts.delete(key);
+          }
+        }
+
+        const sig = JSON.stringify({
+          espOk,
+          fee: Boolean(state.fee_enabled),
+          turns: list.map((t) => [t.turn_id, t.plate_text, t.decision_reason, t.rfid_uid, t.image_path, t.crop_path]),
+        });
+        if (sig === pendingSignature) return;
+        pendingSignature = sig;
+
+        const container = $('pendingList');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="pending-empty">Hiện không có lượt xe nào cần nhân viên xử lý (PENDING_REVIEW).</div>`;
+          return;
+        }
+
+        container.innerHTML = list
+          .map((t) => {
+            const draft = turnDrafts.get(t.turn_id) || {
+              plate: t.plate_text || '',
+              reason: '',
+              payment: 'Tiền mặt',
+            };
+            const confPct = (Number(t.confidence || 0) * 100).toFixed(1);
+            const fullHtml = t.image_path
+              ? `<img src="/api/captures/${encodeURIComponent(t.image_path)}" alt="Ảnh lượt ${escapeHtml(t.turn_id)}">`
+              : `<span>Không có ảnh camera</span>`;
+            const cropHtml = t.crop_path
+              ? `<img src="/api/captures/${encodeURIComponent(t.crop_path)}" alt="Biển số ${escapeHtml(t.turn_id)}">`
+              : `<span>Không có ảnh cắt</span>`;
+
+            const paymentField =
+              t.lane === 'OUT' && state.fee_enabled
+                ? `<div>
+                    <label class="form-label">Thanh toán</label>
+                    <select class="select" data-draft-pay="${escapeHtml(t.turn_id)}">
+                      <option value="Tiền mặt" ${draft.payment === 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
+                      <option value="Chuyển khoản" ${draft.payment === 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
+                    </select>
+                  </div>`
+                : '';
+
+            return `
+              <div class="pending-item" data-turn-id="${escapeHtml(t.turn_id)}">
+                <div class="pending-media">
+                  <div class="pending-thumb">${fullHtml}</div>
+                  <div class="pending-crop">${cropHtml}</div>
+                </div>
+                <div class="pending-body">
+                  <div class="pending-meta">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span class="badge ${t.lane === 'IN' ? 'blue' : 'yellow'}">CỔNG ${escapeHtml(t.lane)}</span>
+                      <strong class="mono">${escapeHtml(t.turn_id)}</strong>
+                      <span class="small muted">• RFID: <b class="mono">${escapeHtml(t.rfid_uid || 'Không có')}</b></span>
+                    </div>
+                    <span class="small muted">Lúc ${escapeHtml(formatTime(t.swiped_at || t.detected_at))} • OCR: <b>${confPct}%</b></span>
+                  </div>
+
+                  <div class="pending-reason">⚠ ${escapeHtml(t.decision_reason || 'Cần nhân viên kiểm tra')}</div>
+
+                  <div class="pending-controls">
+                    <div>
+                      <label class="form-label">Biển số xác nhận</label>
+                      <input
+                        class="field mono"
+                        type="text"
+                        value="${escapeHtml(draft.plate)}"
+                        placeholder="VD: 30A-123.45"
+                        data-draft-plate="${escapeHtml(t.turn_id)}"
+                      >
+                    </div>
+                    <div>
+                      <label class="form-label">Lý do xử lý (bắt buộc)</label>
+                      <input
+                        class="field"
+                        type="text"
+                        value="${escapeHtml(draft.reason)}"
+                        placeholder="Nhập lý do duyệt / từ chối / hủy lượt..."
+                        data-draft-reason="${escapeHtml(t.turn_id)}"
+                      >
+                    </div>
+                    ${paymentField}
+                  </div>
+
+                  <div class="pending-actions">
+                    <button
+                      type="button"
+                      class="btn btn-success btn-sm"
+                      data-resolve-turn="${escapeHtml(t.turn_id)}"
+                      data-decision="APPROVE"
+                      ${espOk ? '' : 'disabled title="Mất kết nối ESP32"'}
+                    >✓ Duyệt mở cổng</button>
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      data-resolve-turn="${escapeHtml(t.turn_id)}"
+                      data-decision="REJECT"
+                    >✕ Từ chối</button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      data-resolve-turn="${escapeHtml(t.turn_id)}"
+                      data-decision="CANCEL"
+                    >⊘ Hủy lượt</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderBarriers(state) {
+        const espOk = Boolean(state.esp32_connected);
+        const barriers = state.barriers || { IN: 'CLOSED', OUT: 'CLOSED' };
+        const ir = state.ir_gates || { IN: false, OUT: false };
+
+        ['IN', 'OUT'].forEach((lane) => {
+          const sfx = lane === 'IN' ? 'In' : 'Out';
+          const isOpen = barriers[lane] === 'OPEN';
+          const pill = $(`barrierStatus${sfx}`);
+          pill.textContent = isOpen ? 'ĐANG MỞ' : 'ĐANG ĐÓNG';
+          pill.className = `pill ${isOpen ? 'green' : 'muted'}`;
+
+          const irNote = $(`gateIrNote${sfx}`);
+          irNote.textContent = ir[lane]
+            ? 'Cảm biến IR: Đang có xe trong vùng cổng'
+            : 'Cảm biến IR: Vùng cổng an toàn (trống)';
+          irNote.className = `small ${ir[lane] ? 'text-yellow' : 'muted'}`;
+        });
+
+        document.querySelectorAll('[data-barrier-lane]').forEach((btn) => {
+          btn.disabled = !espOk;
+        });
+      }
+
+      function renderSlots(state) {
+        const slots = state.slots || [];
+        const grid = $('slotsGrid');
+        const simGrid = $('simSlotButtons');
+
+        let occCount = 0;
+        let unkCount = 0;
+
+        grid.innerHTML = slots
+          .map((s) => {
+            const st = String(s.status || 'UNKNOWN').toUpperCase();
+            let cls = 'unknown';
+            let icon = '⚠';
+            let label = 'Mất tín hiệu';
+            if (st === 'EMPTY') {
+              cls = 'empty';
+              icon = '🅿';
+              label = 'Trống';
+            } else if (st === 'OCCUPIED') {
+              cls = 'occupied';
+              icon = '🚘';
+              label = 'Có xe';
+              occCount++;
+            } else {
+              unkCount++;
+            }
+            return `
+              <div class="slot ${cls}">
+                <div class="slot-icon">${icon}</div>
+                <strong>${escapeHtml(s.slot_id)}</strong>
+                <span class="slot-status">${label}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        const badge = $('slotsSummaryBadge');
+        if (unkCount > 0) {
+          badge.textContent = `${unkCount} ô mất tín hiệu`;
+          badge.className = 'badge yellow';
+        } else {
+          badge.textContent = `${occCount}/${slots.length || 6} có xe`;
+          badge.className = 'badge blue';
+        }
+
+        simGrid.innerHTML = slots
+          .map((s) => {
+            const isOcc = s.status === 'OCCUPIED';
+            return `
+              <button
+                type="button"
+                class="sim-slot-btn ${isOcc ? 'occupied' : 'empty'}"
+                data-sim-slot="${escapeHtml(s.slot_id)}"
+                data-next-occ="${isOcc ? 'false' : 'true'}"
+              >
+                ${escapeHtml(s.slot_id)} • ${s.status === 'UNKNOWN' ? 'UNKNOWN' : isOcc ? 'Có xe' : 'Trống'}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAlerts(state) {
+        const alerts = state.recent_alerts || [];
+        $('feedCountLabel').textContent = `${alerts.length} cảnh báo`;
+        const feed = $('alertsFeed');
+
+        if (alerts.length === 0) {
+          feed.innerHTML = `<div class="pending-empty">Chưa có cảnh báo nào được ghi nhận.</div>`;
+          return;
+        }
+
+        feed.innerHTML = alerts
+          .map((a) => {
+            const sev = String(a.severity || 'INFO').toLowerCase();
+            const resolved = Boolean(a.is_resolved);
+            return `
+              <div class="feed-item ${sev}">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px">
+                    <span class="badge ${sev === 'error' ? 'red' : sev === 'warn' ? 'yellow' : 'blue'}">${escapeHtml(a.code)}</span>
+                    ${a.lane ? `<span class="badge muted">${escapeHtml(a.lane)}</span>` : ''}
+                    <span class="small muted mono">${escapeHtml(formatTime(a.created_at))}</span>
+                    ${resolved ? `<span class="badge green">Đã xử lý</span>` : ''}
+                  </div>
+                  <div>${escapeHtml(a.message)}</div>
+                </div>
+                ${
+                  resolved
+                    ? ''
+                    : `<button type="button" class="btn btn-secondary btn-sm" data-resolve-alert="${a.id}">Xong</button>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAll(state) {
+        latestState = state;
+        renderHeader(state);
+        renderKpis(state);
+        renderLane('IN', state);
+        renderLane('OUT', state);
+        renderPendingTurns(state);
+        renderBarriers(state);
+        renderSlots(state);
+        renderAlerts(state);
+        refreshExitPayment();
+      }
+
+      async function fetchState() {
+        try {
+          const state = await apiFetch('/api/state');
+          renderAll(state);
+        } catch (err) {
+          toast(err.message || 'Không thể tải trạng thái hệ thống', 'err');
+        }
+      }
+
+      function scheduleRefresh() {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(fetchState, 80);
+      }
+
+      function connectSSE() {
+        if (eventSource) {
+          eventSource.close();
+        }
+        eventSource = new EventSource('/api/events');
+        eventSource.onopen = () => {
+          $('sseStatus').textContent = '● Kết nối thời gian thực (SSE) ổn định';
+        };
+        eventSource.onmessage = (event) => {
+          $('sseStatus').textContent = `● Cập nhật lúc ${new Date().toLocaleTimeString('vi-VN', { hour12: false })}`;
+          scheduleRefresh();
+          try {
+            const payload = JSON.parse(event.data || '{}');
+            if (
+              payload.type === 'monthly_pass_updated' &&
+              $('monthlyModal') &&
+              $('monthlyModal').style.display !== 'none'
+            ) {
+              loadStaffMonthlyPasses();
+            }
+          } catch {
+            // Ignore malformed/non-JSON event payloads; state refresh still runs.
+          }
+        };
+        eventSource.onerror = () => {
+          $('sseStatus').textContent = '⚠ Mất kết nối SSE — đang tự động kết nối lại...';
+        };
+      }
+
+      async function loadRfidCards() {
+        try {
+          const data = await apiFetch('/api/rfid');
+          const cards = data.cards || [];
+          const select = $('simRfidSelect');
+          select.innerHTML =
+            cards
+              .map(
+                (c) =>
+                  `<option value="${escapeHtml(c.uid)}">${escapeHtml(c.uid)} (${escapeHtml(c.plate_hint || '—')} • ${escapeHtml(c.status)})</option>`
+              )
+              .join('') +
+            `<option value="04:FF:99:88">04:FF:99:88 (Thẻ lạ chưa đăng ký)</option>`;
+        } catch {
+          $('simRfidSelect').innerHTML = `<option value="04:A3:B2:11">04:A3:B2:11 (30A-123.45)</option>`;
+        }
+      }
+
+      // Toggle AUTO mode
+      $('autoToggleBtn').addEventListener('click', async () => {
+        if (!latestState) return;
+        const nextEnabled = !latestState.auto_mode;
+        try {
+          await apiFetch('/api/system/auto-mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              enabled: nextEnabled,
+              reason: nextEnabled ? 'Nhân viên bật lại chế độ AUTO' : 'Nhân viên tạm dừng chế độ AUTO',
+            }),
+          });
+          toast(nextEnabled ? 'Đã bật chế độ AUTO' : 'Đã tạm dừng chế độ AUTO', nextEnabled ? 'ok' : 'warn');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      // Logout
+      $('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        } catch {
+          // ignore
+        }
+        localStorage.removeItem('sp_token');
+        localStorage.removeItem('sp_user');
+        window.location.href = '/';
+      });
+
+      // Barrier Modal Confirmation (No window.confirm)
+      function openBarrierModal(lane, action) {
+        if (!latestState || !latestState.esp32_connected) {
+          toast('Mất kết nối ESP32 — không thể điều khiển barrier', 'err');
+          return;
+        }
+        modalContext = { lane, action };
+        const isClose = action === 'CLOSE';
+        const irHasCar = Boolean(latestState.ir_gates && latestState.ir_gates[lane]);
+
+        $('modalTitle').textContent = `${isClose ? 'Xác nhận ĐÓNG' : 'Xác nhận MỞ'} Barrier cổng ${lane}`;
+        $('modalDesc').innerHTML = isClose
+          ? `Bạn đang yêu cầu <b>ĐÓNG</b> barrier cổng <b>${lane}</b>. Vui lòng quan sát camera để đảm bảo không có phương tiện dưới thanh chắn.`
+          : `Bạn đang yêu cầu <b>MỞ THỦ CÔNG</b> barrier cổng <b>${lane}</b> (bỏ qua quy trình tự động).`;
+
+        const warnEl = $('modalWarn');
+        if (isClose && irHasCar) {
+          warnEl.className = 'modal-alert danger';
+          warnEl.textContent = `CẢNH BÁO AN TOÀN: Cảm biến IR cổng ${lane} đang phát hiện có xe trong vùng cổng! Lệnh đóng sẽ bị từ chối nếu xe chưa rời vùng chắn.`;
+          warnEl.style.display = 'block';
+        } else if (isClose) {
+          warnEl.className = 'modal-alert';
+          warnEl.textContent = 'Kiểm tra an toàn: Chỉ đóng barrier khi vùng chắn đã hoàn toàn thông thoáng.';
+          warnEl.style.display = 'block';
+        } else {
+          warnEl.style.display = 'none';
+        }
+
+        const confirmBtn = $('modalConfirmBtn');
+        confirmBtn.className = `btn ${isClose ? 'btn-danger' : 'btn-open'}`;
+        confirmBtn.textContent = isClose ? `Xác nhận ĐÓNG ${lane}` : `Xác nhận MỞ ${lane}`;
+
+        $('modalReasonInput').value = '';
+        $('modalError').style.display = 'none';
+        $('confirmModal').classList.add('open');
+        setTimeout(() => $('modalReasonInput').focus(), 40);
+      }
+
+      function closeBarrierModal() {
+        $('confirmModal').classList.remove('open');
+        modalContext = null;
+      }
+
+      document.querySelectorAll('[data-barrier-lane]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const lane = btn.dataset.barrierLane;
+          const action = btn.dataset.barrierAction;
+          if (!latestState || !latestState.esp32_connected) {
+            toast('Mất kết nối ESP32 — không thể điều khiển barrier', 'err');
+            return;
+          }
+          btn.disabled = true;
+          try {
+            await apiFetch(`/api/barrier/${encodeURIComponent(lane)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action, reason: 'Điều khiển trực tiếp từ giao diện Staff' }),
+            });
+            toast(`Đã ${action === 'OPEN' ? 'MỞ' : 'ĐÓNG'} Barrier cổng ${lane}`, 'ok');
+            fetchState();
+          } catch (err) {
+            toast(err.message, 'err');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-reason-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          $('modalReasonInput').value = chip.dataset.reasonChip || '';
+          $('modalError').style.display = 'none';
+          $('modalReasonInput').focus();
+        });
+      });
+
+      $('modalCloseBtn').addEventListener('click', closeBarrierModal);
+      $('modalCancelBtn').addEventListener('click', closeBarrierModal);
+      $('confirmModal').addEventListener('click', (e) => {
+        if (e.target === $('confirmModal')) closeBarrierModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('confirmModal').classList.contains('open')) {
+          closeBarrierModal();
+        }
+      });
+
+      $('modalConfirmBtn').addEventListener('click', async () => {
+        if (!modalContext) return;
+        const reason = $('modalReasonInput').value.trim();
+        if (!reason) {
+          $('modalError').textContent = 'Bắt buộc nhập lý do điều khiển barrier.';
+          $('modalError').style.display = 'block';
+          $('modalReasonInput').focus();
+          return;
+        }
+
+        const { lane, action } = modalContext;
+        const btn = $('modalConfirmBtn');
+        btn.disabled = true;
+        try {
+          await apiFetch(`/api/barrier/${lane}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, reason }),
+          });
+          closeBarrierModal();
+          toast(`Đã ${action === 'OPEN' ? 'MỞ' : 'ĐÓNG'} barrier cổng ${lane}`, action === 'OPEN' ? 'warn' : 'ok');
+          fetchState();
+        } catch (err) {
+          $('modalError').textContent = err.message;
+          $('modalError').style.display = 'block';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Resolve alerts
+      $('alertsFeed').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-resolve-alert]');
+        if (!btn) return;
+        const aid = btn.dataset.resolveAlert;
+        try {
+          await apiFetch(`/api/alerts/${aid}/resolve`, { method: 'POST' });
+          toast('Đã đánh dấu xử lý cảnh báo');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      // Collapsible Simulator Toolbar
+      $('simToggleBtn').addEventListener('click', () => {
+        const body = $('simBody');
+        const hidden = body.classList.toggle('hidden');
+        $('simToggleBtn').setAttribute('aria-expanded', String(!hidden));
+        $('simToggleHint').textContent = hidden ? '▼ Mở rộng' : '▲ Thu gọn';
+      });
+
+      async function triggerGateIr(detected) {
+        const lane = $('simIrLane').value;
+        const plateHint = $('simIrPlate').value.trim().toUpperCase() || null;
+        const cameraOffline = $('simIrCamOff').checked;
+        try {
+          const res = await apiFetch('/api/sim/ir-gate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lane,
+              detected,
+              plate_hint: plateHint,
+              camera_offline: cameraOffline,
+              bypass_debounce: true,
+            }),
+          });
+          toast(
+            detected
+              ? `Mô phỏng xe đến IR ${lane} (${res.turn_id || 'OK'})`
+              : `Mô phỏng xe rời IR ${lane}${res.barrier_closed ? ' — barrier đã tự đóng' : ''}`
+          );
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      }
+
+      $('simIrArriveBtn').addEventListener('click', () => triggerGateIr(true));
+      $('simIrLeaveBtn').addEventListener('click', () => triggerGateIr(false));
+
+      $('simRfidSwipeBtn').addEventListener('click', async () => {
+        const lane = $('simRfidLane').value;
+        const customUid = $('simRfidUidCustom').value.trim().toUpperCase();
+        const uid = customUid || $('simRfidSelect').value;
+        const plateOverride = $('simRfidPlate').value.trim().toUpperCase() || null;
+        const mode = $('simOcrMode').value;
+
+        const payload = {
+          lane,
+          uid,
+          plate_override: plateOverride,
+          confidence_override: mode === 'low' ? 0.62 : null,
+          camera_offline: mode === 'offline',
+          unreadable: mode === 'unreadable',
+        };
+
+        try {
+          const res = await apiFetch('/api/sim/rfid', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const type = res.decision === 'AUTO_APPROVED' ? 'ok' : res.decision === 'REJECTED' ? 'err' : 'warn';
+          toast(`Quẹt thẻ ${uid} (${lane}): ${res.decision || 'OK'}${res.reason ? ' — ' + res.reason : ''}`, type);
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      $('simSlotButtons').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-sim-slot]');
+        if (!btn) return;
+        const slotId = btn.dataset.simSlot;
+        const occupied = btn.dataset.nextOcc === 'true';
+        try {
+          await apiFetch('/api/sim/slot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slot_id: slotId, occupied, bypass_debounce: true }),
+          });
+          toast(`Ô ${slotId}: ${occupied ? 'Có xe' : 'Trống'}`);
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      $('simEspDiscBtn').addEventListener('click', async () => {
+        try {
+          await apiFetch('/api/sim/esp32-disconnect', { method: 'POST' });
+          toast('Đã giả lập ngắt kết nối ESP32', 'err');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      $('simEspReconnBtn').addEventListener('click', async () => {
+        try {
+          await apiFetch('/api/sim/esp32-reconnect', { method: 'POST' });
+          toast('Đã kết nối lại ESP32', 'ok');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      });
+
+      window.swapCameras = async function () {
+        try {
+          const res = await apiFetch('/api/camera/swap', { method: 'POST' });
+          toast(`Đã đổi camera: IN=#${res.indices.IN}, OUT=#${res.indices.OUT}`, 'ok');
+          setTimeout(fetchState, 600);
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.testAlpr = async function (lane) {
+        try {
+          const res = await apiFetch(`/api/camera/${lane}/test-alpr`, { method: 'POST' });
+          const suffix = lane === 'IN' ? 'In' : 'Out';
+          if (res.crop_path) {
+            $(`cropWrap${suffix}`).innerHTML = `<img src="/api/captures/${encodeURIComponent(res.crop_path)}?v=${Date.now()}" alt="Crop ${lane}">`;
+          }
+          if (res.plate_text) {
+            $(`plateBox${suffix}`).textContent = res.plate_text;
+            $(`plateBox${suffix}`).className = 'plate';
+            $(`ocr${suffix}`).textContent = res.plate_text;
+            $(`conf${suffix}`).textContent = `${(res.confidence * 100).toFixed(1)}%`;
+            toast(`best.pt (${lane}): ${res.plate_text} (${(res.confidence * 100).toFixed(1)}%)`, 'ok');
+          } else {
+            toast(`best.pt (${lane}): ${res.error || 'Chưa đọc được biển số'}`, 'warn');
+          }
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.scanHardware = async function (silent = false) {
+        const btn = $('scanHwBtn');
+        const statusBadge = $('hwScanStatus');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ Đang quét...';
+        }
+        try {
+          const res = await apiFetch('/api/hardware/scan');
+          const cams = res.cameras || [];
+          const coms = res.com_ports || [];
+          const cur = res.current || {};
+
+          const fillCam = (selId, curIdx) => {
+            const sel = $(selId);
+            if (!sel) return;
+            const byIdx = new Map();
+            cams.forEach(c => byIdx.set(Number(c.index), c.label));
+            for (let i = 0; i <= 3; i++) {
+              if (!byIdx.has(i)) byIdx.set(i, `Camera #${i}`);
+            }
+            if (curIdx !== undefined && curIdx !== null && !byIdx.has(Number(curIdx))) {
+              byIdx.set(Number(curIdx), `Camera #${curIdx}`);
+            }
+            const sorted = Array.from(byIdx.entries()).sort((a, b) => a[0] - b[0]);
+            sel.innerHTML = sorted
+              .map(([idx, label]) => `<option value="${idx}">${escapeHtml(label)}</option>`)
+              .join('');
+            sel.value = String(curIdx ?? 0);
+          };
+
+          fillCam('selCamIn', cur.cam_in ?? 0);
+          fillCam('selCamOut', cur.cam_out ?? 1);
+
+          const comSel = $('selComPort');
+          if (comSel) {
+            const comOpts = coms.map(
+              p => `<option value="${escapeHtml(p.port)}">${escapeHtml(p.port)} — ${escapeHtml(p.description)}</option>`
+            );
+            comOpts.push('<option value="AUTO">Tự động tìm cổng COM</option>');
+            comOpts.push('<option value="SIM">Chế độ mô phỏng (SIM)</option>');
+            comSel.innerHTML = comOpts.join('');
+            if (cur.serial_port && coms.some(p => p.port === cur.serial_port)) {
+              comSel.value = cur.serial_port;
+            } else if (cur.serial_port === '') {
+              comSel.value = 'SIM';
+            }
+          }
+
+          if (statusBadge) {
+            const comText = coms.length ? coms.map(c => c.port).join(', ') : 'Không có COM';
+            statusBadge.className = `badge ${coms.length ? 'ok' : 'yellow'}`;
+            statusBadge.textContent = `${cams.length} cam • COM: ${comText}`;
+          }
+
+          if (!silent) {
+            toast(`Đã quét: ${cams.length} camera, ${coms.length} cổng COM`, 'ok');
+          }
+        } catch (err) {
+          if (statusBadge) {
+            statusBadge.className = 'badge err';
+            statusBadge.textContent = 'Lỗi quét phần cứng';
+          }
+          if (!silent) toast(err.message, 'err');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '🔍 Quét thiết bị';
+          }
+        }
+      };
+
+      window.applyHardwareSelection = async function () {
+        const camIn = Number($('selCamIn').value);
+        const camOut = Number($('selCamOut').value);
+        const serialPort = $('selComPort').value;
+        try {
+          await apiFetch('/api/hardware/select', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cam_in: camIn, cam_out: camOut, serial_port: serialPort }),
+          });
+          const bust = Date.now();
+          if ($('liveStreamIn')) $('liveStreamIn').src = `/api/camera/IN/stream?t=${bust}`;
+          if ($('liveStreamOut')) $('liveStreamOut').src = `/api/camera/OUT/stream?t=${bust}`;
+          toast(`Đã áp dụng: Cam IN=#${camIn}, Cam OUT=#${camOut}, COM=${serialPort}`, 'ok');
+          setTimeout(fetchState, 600);
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      async function loadStaffMonthlyPasses() {
+        const wrap = $('mpListWrap');
+        if (!wrap) return;
+        try {
+          const data = await apiFetch('/api/monthly-passes');
+          const passes = Array.isArray(data.passes) ? data.passes : [];
+          if (!passes.length) {
+            wrap.innerHTML = '<div class="small muted">Chưa có vé tháng nào.</div>';
+            return;
+          }
+          wrap.innerHTML = passes.map((p) => {
+            const st = String(p.status || 'PENDING_PAYMENT').toUpperCase();
+            const exp = p.expires_at ? escapeHtml(String(p.expires_at).slice(0, 10)) : '—';
+            const uid = escapeHtml(p.rfid_uid || '');
+            const plate = escapeHtml(p.plate || '—');
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--side)">
+                <div class="small" style="min-width:0">
+                  <b>${uid}</b> • <b>${plate}</b>
+                  <span class="muted">(${escapeHtml(st)} • HSD: ${exp})</span>
+                </div>
+                <button type="button" class="btn btn-sm danger" onclick="deleteStaffMonthlyPass(${Number(p.id)}, '${uid}', '${plate}')">Xóa</button>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          wrap.innerHTML = `<div class="small muted">Không tải được danh sách: ${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      window.deleteStaffMonthlyPass = async function (passId, uid, plate) {
+        if (!window.confirm(`Xóa vé tháng của thẻ ${uid} (${plate || '—'})?`)) return;
+        try {
+          await apiFetch(`/api/monthly-passes/${passId}`, { method: 'DELETE' });
+          toast(`Đã xóa vé tháng ${uid}`, 'ok');
+          await loadStaffMonthlyPasses();
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.openMonthlyModal = function () {
+        $('mpQrResult').style.display = 'none';
+        $('mpQrResult').innerHTML = '';
+        $('monthlyModal').style.display = 'flex';
+        loadStaffMonthlyPasses();
+      };
+
+      window.closeMonthlyModal = function () {
+        $('monthlyModal').style.display = 'none';
+      };
+
+      window.submitMonthlyPass = async function () {
+        const submitBtn = $('mpSubmitBtn');
+        if (submitBtn && submitBtn.disabled) return;
+        const originalButtonText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang tạo giao dịch...';
+        }
+        const uid = $('mpUid').value.trim();
+        const plate = $('mpPlate').value.trim();
+        const holder = $('mpHolder').value.trim();
+        const months = Number($('mpMonths').value || 1);
+        const method = $('mpMethod').value;
+        if (!uid || !plate) {
+          toast('Vui lòng nhập UID thẻ RFID và biển số xe', 'warn');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalButtonText;
+          }
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/monthly-passes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rfid_uid: uid, plate, holder_name: holder, months, method }),
+          });
+          if (res.qr_svg) {
+            $('mpQrResult').style.display = 'block';
+            $('mpQrResult').innerHTML = `
+              <div class="small muted" style="margin-bottom:8px">Quét QR hoặc mở link để thanh toán Sandbox (${Number(res.transaction.amount).toLocaleString('vi-VN')}đ):</div>
+              <div style="display:inline-block;background:#fff;padding:8px;border-radius:8px">${res.qr_svg}</div>
+              <div style="margin-top:8px"><a href="${escapeHtml(res.pay_url)}" target="_blank" class="btn btn-sm primary">Mở trang thanh toán Sandbox</a></div>
+            `;
+            toast('Đã tạo QR Sandbox cho vé tháng (chờ xác nhận thanh toán)', 'ok');
+            loadStaffMonthlyPasses();
+          } else {
+            toast(`Đã kích hoạt/gia hạn vé tháng đến ${res.monthly_pass.expires_at}`, 'ok');
+            await loadStaffMonthlyPasses();
+            closeMonthlyModal();
+          }
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalButtonText;
+          }
+        }
+      };
+
+      async function refreshExitPayment() {
+        try {
+          const data = await apiFetch('/api/payments/active-exit');
+          const ex = data.active_exit;
+          const badge = $('exitPayStatusBadge');
+          const body = $('exitPayBody');
+          const sec = $('exitPaymentSection');
+          if (!ex) {
+            if (sec) sec.style.borderColor = '';
+            badge.className = 'badge muted';
+            badge.textContent = 'Không có xe chờ thanh toán';
+            body.className = 'pending-empty';
+            body.innerHTML = 'Hiện chưa có xe khách vãng lai chờ thanh toán tại cổng OUT.';
+            return;
+          }
+
+          const paid = ex.payment_status === 'PAID' || ex.payment_status === 'WAIVED';
+          if (sec) sec.style.borderColor = paid ? 'rgba(55, 214, 161, 0.7)' : 'rgba(255, 205, 112, 0.85)';
+          badge.className = `badge ${paid ? 'ok' : (ex.tx_status === 'EXPIRED' ? 'err' : 'yellow')}`;
+          badge.textContent = paid
+            ? (ex.payment_status === 'WAIVED' ? 'Đã miễn phí ngoại lệ' : 'Đã thanh toán (PAID)')
+            : (ex.tx_status === 'EXPIRED' ? 'QR hết hạn — cần tạo lại' : 'Chờ thanh toán');
+
+          const amount = Number(ex.tx_amount ?? ex.fee_amount ?? 0).toLocaleString('vi-VN');
+          body.className = '';
+          body.innerHTML = `
+            <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:center">
+              <div class="subpanel" style="padding:14px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                  <span>Phiên: <strong class="mono">${escapeHtml(ex.session_code)}</strong></span>
+                  <span class="badge blue">${escapeHtml(ex.customer_type || 'GUEST')}</span>
+                </div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:6px">
+                  Biển số: <strong style="color:var(--text)">${escapeHtml(ex.plate_out || ex.plate_in || '—')}</strong> •
+                  RFID: <strong class="mono" style="color:var(--text)">${escapeHtml(ex.rfid_uid)}</strong>
+                </div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:10px">
+                  Giờ vào: ${escapeHtml(formatTime(ex.entry_time))} • Mã GD: <span class="mono">${escapeHtml(ex.tx_code || '—')}</span>
+                </div>
+                <div style="font-size:24px;font-weight:800;color:${paid ? 'var(--green)' : 'var(--yellow)'};margin-bottom:12px">
+                  ${amount} VNĐ
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  ${!paid ? `
+                    <button type="button" class="btn btn-open btn-sm" onclick="payCashExit(${ex.id})">💵 Xác nhận Tiền mặt</button>
+                    <button type="button" class="btn btn-sm primary" onclick="regenExitQr(${ex.id})">🔄 Tạo lại QR</button>
+                  ` : `
+                    <button type="button" class="btn btn-sm primary" onclick="retryExitBarrier(${ex.id})">🚧 Thử mở lại Barie OUT</button>
+                    <button type="button" class="btn btn-open btn-sm" onclick="confirmExited(${ex.id})">✔ Xác nhận xe đã ra</button>
+                  `}
+                </div>
+              </div>
+              <div class="subpanel" style="padding:14px;text-align:center">
+                ${!paid && data.qr_svg ? `
+                  <div style="display:inline-block;background:#fff;padding:8px;border-radius:8px">${data.qr_svg}</div>
+                  <div class="small muted" style="margin-top:6px">Hạn QR: ${escapeHtml(formatTime(ex.tx_expires_at))}</div>
+                  <div style="margin-top:6px"><a href="${escapeHtml(data.pay_url)}" target="_blank" class="btn btn-sm">Mở link Sandbox</a></div>
+                ` : `
+                  <div class="small muted">${paid ? 'Đã thanh toán — Barie OUT được cấp quyền mở.' : 'Bấm Tạo lại QR để lấy mã thanh toán mới.'}</div>
+                `}
+              </div>
+            </div>
+          `;
+        } catch {
+          // ignore transient errors
+        }
+      }
+
+      window.payCashExit = async function (sid) {
+        try {
+          const res = await apiFetch(`/api/payments/exit/${sid}/cash`, { method: 'POST' });
+          toast('Đã xác nhận thu Tiền mặt & mở Barie OUT', 'ok');
+          if (res.barrier && !res.barrier.ok) {
+            toast(`Lưu ý: Đã thu tiền (PAID), lỗi mở barie: ${res.barrier.error}`, 'warn');
+          }
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.regenExitQr = async function (sid) {
+        try {
+          await apiFetch(`/api/payments/exit/${sid}/qr`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force_regenerate: true }),
+          });
+          toast('Đã tạo mã QR Sandbox mới', 'ok');
+          refreshExitPayment();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.retryExitBarrier = async function (sid) {
+        try {
+          await apiFetch(`/api/payments/exit/${sid}/retry-barrier`, { method: 'POST' });
+          toast('Đã gửi lại lệnh mở Barie OUT (không thu tiền lại)', 'ok');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.confirmExited = async function (sid) {
+        try {
+          await apiFetch(`/api/payments/exit/${sid}/confirm-exit`, { method: 'POST' });
+          toast('Đã xác nhận xe ra khỏi cổng & đóng phiên', 'ok');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+
+      window.resetSystemData = async function () {
+        const btn = $('resetDataBtn');
+        if (btn) btn.disabled = true;
+        try {
+          await apiFetch('/api/system/reset-data', { method: 'POST' });
+          toast('Đã reset sạch phiên gửi xe, lượt xe & giao dịch!', 'ok');
+          fetchState();
+        } catch (err) {
+          toast(err.message, 'err');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      // Boot sequence
+      async function init() {
+        try {
+          const me = await apiFetch('/api/auth/me');
+          currentUser = me.user;
+          localStorage.setItem('sp_user', JSON.stringify(currentUser));
+          $('userLabel').textContent = `${currentUser.full_name || currentUser.username} (${currentUser.role})`;
+          if (currentUser.role === 'admin') {
+            $('adminLink').style.display = 'inline-flex';
+          }
+          await Promise.all([fetchState(), loadRfidCards(), window.scanHardware(true)]);
+          connectSSE();
+        } catch {
+          // apiFetch redirects to / on 401
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
